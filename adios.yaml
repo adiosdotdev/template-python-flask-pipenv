@@ -1,0 +1,18 @@
+type: web
+runtime:
+  name: python@3.13
+  health_path: /healthz
+  readiness_timeout_seconds: 120
+scaffold_cmd: cp -rn /app/. /workspace/ && rm -f /workspace/adios.yaml
+dependency_cmd: |
+  python -m pip install --upgrade pip pipenv
+  PIPENV_VENV_IN_PROJECT=0 python -m pipenv install --system --deploy --ignore-pipfile
+build_cmd: python -m compileall app.py
+start_cmd: |
+  python -m gunicorn --bind 0.0.0.0:${PORT:-8080} --workers ${GUNICORN_WORKERS:-2} --worker-class ${GUNICORN_WORKER_CLASS:-gthread} app:app
+env:
+  PORT: "8080"
+  PYTHONUNBUFFERED: "1"
+  PIPENV_VENV_IN_PROJECT: "0"
+  GUNICORN_WORKERS: "2"
+  GUNICORN_WORKER_CLASS: gthread
